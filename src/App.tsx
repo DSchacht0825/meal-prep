@@ -3,6 +3,7 @@ import { recipes } from './data/recipes';
 import type { MealCategory } from './data/types';
 import { useCart } from './hooks/useCart';
 import { RecipeCard } from './components/RecipeCard';
+import { RecipeModal } from './components/RecipeModal';
 import { GroceryList } from './components/GroceryList';
 
 type Filter = 'all' | MealCategory;
@@ -18,6 +19,7 @@ function App() {
   const { selectedIds, toggle, clear } = useCart();
   const [filter, setFilter] = useState<Filter>('all');
   const [view, setView] = useState<'browse' | 'list'>('browse');
+  const [viewingRecipeId, setViewingRecipeId] = useState<string | null>(null);
 
   const visibleRecipes = useMemo(
     () => (filter === 'all' ? recipes : recipes.filter((r) => r.category === filter)),
@@ -27,6 +29,11 @@ function App() {
   const selectedRecipes = useMemo(
     () => recipes.filter((r) => selectedIds.includes(r.id)),
     [selectedIds],
+  );
+
+  const viewingRecipe = useMemo(
+    () => recipes.find((r) => r.id === viewingRecipeId) ?? null,
+    [viewingRecipeId],
   );
 
   if (view === 'list') {
@@ -78,9 +85,19 @@ function App() {
             recipe={recipe}
             selected={selectedIds.includes(recipe.id)}
             onToggle={toggle}
+            onView={setViewingRecipeId}
           />
         ))}
       </main>
+
+      {viewingRecipe && (
+        <RecipeModal
+          recipe={viewingRecipe}
+          selected={selectedIds.includes(viewingRecipe.id)}
+          onToggle={toggle}
+          onClose={() => setViewingRecipeId(null)}
+        />
+      )}
 
       {selectedIds.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200 shadow-lg">
